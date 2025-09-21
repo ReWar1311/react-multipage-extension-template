@@ -1,0 +1,27 @@
+{
+  "name": "react-chrome-extension-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:options": "vite --open src/pages/options/index.html",
+    "dev:popup": "vite --open src/pages/popup/index.html",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "build:watch": "vite build --watch",
+    "zip": "cd dist && zip -r ../extension.zip .",
+    "create-page": "node scripts/create-page.js"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.254",
+    "@vitejs/plugin-react": "^4.1.1",
+    "vite": "^5.0.0",
+    "vite-plugin-static-copy": "^0.17.0"
+  }
+}

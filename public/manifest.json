@@ -1,0 +1,24 @@
+{
+  "name": "React Extension Template",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "A template for creating Chrome extensions with React and Vite",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "React Extension",
+    "default_icon": "icons/icon.png",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon.png",
+    "32": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  }
+}

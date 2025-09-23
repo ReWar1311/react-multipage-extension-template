@@ -21,10 +21,22 @@ const componentsDir = path.join(__dirname, '..', 'src', 'components');
 const newPageDir = path.join(pagesDir, pageName);
 const newComponentDir = path.join(componentsDir, pageName);
 const viteConfigPath = path.join(__dirname, '..', 'vite.config.js');
+const packageJsonPath = path.join(__dirname, '..', 'package.json');
 
 // Create directories
 fs.mkdirSync(newPageDir, { recursive: true });
 fs.mkdirSync(newComponentDir, { recursive: true });
+
+// Helper: write file only if it doesn't already exist
+function writeFileIfNotExists(filePath, content) {
+  if (fs.existsSync(filePath)) {
+    console.log(`↩️  Skipping existing file: ${path.relative(path.join(__dirname, '..'), filePath)}`);
+    return false;
+  }
+  fs.writeFileSync(filePath, content);
+  console.log(`🆕 Created: ${path.relative(path.join(__dirname, '..'), filePath)}`);
+  return true;
+}
 
 // Create HTML file
 const htmlContent = `<!DOCTYPE html>
@@ -40,7 +52,7 @@ const htmlContent = `<!DOCTYPE html>
 </body>
 </html>`;
 
-fs.writeFileSync(path.join(newPageDir, 'index.html'), htmlContent);
+writeFileIfNotExists(path.join(newPageDir, 'index.html'), htmlContent);
 
 // Create CSS file
 const cssContent = `/* ${pageName}.css */
@@ -67,7 +79,7 @@ const cssContent = `/* ${pageName}.css */
 }
 `;
 
-fs.writeFileSync(path.join(newPageDir, `${pageName}.css`), cssContent);
+writeFileIfNotExists(path.join(newPageDir, `${pageName}.css`), cssContent);
 
 // Create JSX entry file
 const entryContent = `import React from 'react'
@@ -81,7 +93,7 @@ const root = createRoot(container)
 root.render(<${pageName.charAt(0).toUpperCase() + pageName.slice(1)}App />)
 `;
 
-fs.writeFileSync(path.join(newPageDir, 'index.jsx'), entryContent);
+writeFileIfNotExists(path.join(newPageDir, 'index.jsx'), entryContent);
 
 // Create component file
 const componentContent = `import React from 'react';
@@ -111,7 +123,7 @@ const ${pageName.charAt(0).toUpperCase() + pageName.slice(1)}App = () => {
 export default ${pageName.charAt(0).toUpperCase() + pageName.slice(1)}App;
 `;
 
-fs.writeFileSync(path.join(newComponentDir, `${pageName.charAt(0).toUpperCase() + pageName.slice(1)}App.jsx`), componentContent);
+writeFileIfNotExists(path.join(newComponentDir, `${pageName.charAt(0).toUpperCase() + pageName.slice(1)}App.jsx`), componentContent);
 
 // Update vite.config.js
 let viteConfig = fs.readFileSync(viteConfigPath, 'utf8');
@@ -151,10 +163,27 @@ if (!viteConfig.includes(`${pageName}:`)) {
   fs.writeFileSync(viteConfigPath, viteConfig);
 }
 
-console.log(`
-✅ Successfully created ${pageName} page!
+// Update package.json with a dev script for the new page
+try {
+  const pkgRaw = fs.readFileSync(packageJsonPath, 'utf8');
+  const pkg = JSON.parse(pkgRaw);
+  pkg.scripts = pkg.scripts || {};
 
-Files created:
+  const scriptName = `dev:${pageName}`;
+  const scriptCmd = `vite --open src/pages/${pageName}/index.html`;
+
+  if (!pkg.scripts[scriptName]) {
+    pkg.scripts[scriptName] = scriptCmd;
+    fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+  }
+} catch (err) {
+  console.warn(`⚠️  Could not update package.json: ${err.message}`);
+}
+
+console.log(`
+✅ Finished processing ${pageName} page!
+
+Files created (new only):
 - src/pages/${pageName}/index.html
 - src/pages/${pageName}/index.jsx
 - src/pages/${pageName}/${pageName}.css
@@ -162,7 +191,8 @@ Files created:
 
 Updated:
 - vite.config.js
+- package.json (added script dev:${pageName})
 
 Run the development server with:
-npm run dev -- --open src/pages/${pageName}/index.html
+npm run dev:${pageName}
 `);
